@@ -1,0 +1,43 @@
+# Keeps both casks on the latest published release of nemura0/nemura-stereometer.
+# Runs every six hours and on demand (Actions > Update casks > Run workflow). Drafts and
+# pre-releases are skipped; every file must match the release's SHA256SUMS before a cask changes.
+name: Update casks
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-casks
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Point the casks at the latest release
+        id: update
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          result="$(scripts/update-casks.sh)"
+          echo "$result"
+          echo "result=$result" >> "$GITHUB_OUTPUT"
+
+      - name: Commit
+        if: startsWith(steps.update.outputs.result, 'updated ')
+        env:
+          RESULT: ${{ steps.update.outputs.result }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Casks
+          git commit -m "chore: casks ${RESULT#updated }"
+          git push
