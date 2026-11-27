@@ -1,6 +1,6 @@
 cask "stereometer" do
   version "1.0.0"
-  sha256 :no_check
+  sha256 "c7bae72b7fd24a8a744fd7833d73cf46cbec4055bf4d5c6414cee47e8bc10339"
 
   url "https://github.com/nemura0/nemura-stereometer/releases/download/v#{version}/NEMURA-Stereometer-#{version}.dmg"
   name "NEMURA Stereometer"
